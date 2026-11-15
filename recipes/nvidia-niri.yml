@@ -67,3 +67,12 @@ modules:
         - libvirt-daemon-config-network
         - edk2-ovmf
         - swtpm
+
+  - type: dnf
+    repos:
+      copr:
+        - zeno/scrcpy
+    install:
+      packages:
+        - scrcpy
+        - android-tools
