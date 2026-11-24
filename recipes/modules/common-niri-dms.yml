@@ -18,3 +18,4 @@ modules:
         - qt6-qtmultimedia
         - brightnessctl
         - dux-files
+        - gvfs-fuse
