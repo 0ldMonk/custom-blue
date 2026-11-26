@@ -10,3 +10,6 @@ modules:
       - modprobe.blacklist=nouveau,nova_core
       - nvidia.NVreg_EnableS0ixPowerManagement=1
       - nvidia.NVreg_DynamicPowerManagement=0x02
+  - type: script
+    snippets:
+      - 'dnf -y install "kernel-devel-$(rpm -q kernel --qf "%{VERSION}-%{RELEASE}.%{ARCH}")"' # pinned: unpinned would pull the repo's newest, mismatching the image kernel
