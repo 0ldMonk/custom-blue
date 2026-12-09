@@ -13,7 +13,7 @@ To rebase an existing atomic Fedora installation to the latest build:
 
 - First rebase to the unsigned image, to get the proper signing keys and policies installed:
   ```
-  rpm-ostree rebase ostree-unverified-registry:ghcr.io/0ldmonk/monk-blue-nvidia-gnome:latest
+  rpm-ostree rebase ostree-unverified-registry:ghcr.io/0ldmonk/monk-blue-nvidia-niri:latest
   ```
 - Reboot to complete the rebase:
   ```
@@ -21,7 +21,7 @@ To rebase an existing atomic Fedora installation to the latest build:
   ```
 - Then rebase to the signed image, like so:
   ```
-  rpm-ostree rebase ostree-image-signed:docker://ghcr.io/0ldmonk/monk-blue-nvidia-gnome:latest
+  rpm-ostree rebase ostree-image-signed:docker://ghcr.io/0ldmonk/monk-blue-nvidia-niri:latest
   ```
 - Reboot again to complete the installation
   ```
@@ -30,26 +30,23 @@ To rebase an existing atomic Fedora installation to the latest build:
 
 The `latest` tag will automatically point to the latest build. That build will still always use the Fedora version specified in `recipe.yml`, so you won't get accidentally updated to the next major version.
 
-## Installer ISOs & VM disk image
+## Installer ISO
 
 The [`disk-images`](.github/workflows/disk-images.yml) workflow runs every ~3 days
 (and on manual dispatch), building with
-[`image-builder`](https://github.com/osbuild/image-builder) from each
-image's `:latest` tag (the ISOs from a custom Anaconda installer container in
+[`image-builder`](https://github.com/osbuild/image-builder) from the
+image's `:latest` tag (from a custom Anaconda installer container in
 [`installer/`](installer/Containerfile)) and publishing to a single rolling GitHub release tagged
 [`images-latest`](../../releases/tag/images-latest) (assets overwritten each run):
 
-- `<image>-installer.iso.xz` — Anaconda **installer** ISO for every image
-  (`monk-blue-nvidia-gnome`, `monk-blue-vm`). Boot a
+- `monk-blue-nvidia-niri-installer.iso.xz` — Anaconda **installer** ISO. Boot a
   blank machine/VM from it and run the **fully interactive** installer — you
   choose disk layout / filesystem / LUKS encryption and create the user and root
-  password (no credentials are baked into the ISO). These are installers, not
-  live-desktop ISOs.
-- `monk-blue-vm.qcow2` — VM only. Directly bootable: import as a Proxmox disk or
-  template; user/SSH/hostname come from Cloud-Init, not the image.
+  password (no credentials are baked into the ISO). This is an installer, not a
+  live-desktop ISO.
 
 Every artifact ships a `.md5` sidecar. Anything over GitHub's 2 GiB per-asset cap
-(the desktop ISOs) is split into `<name>.part00`, `.part01`, … pieces you
+(the ISO) is split into `<name>.part00`, `.part01`, … pieces you
 reassemble after download.
 
 ### Download & assemble
@@ -60,13 +57,13 @@ reassemble after download.
 #    https://github.com/0ldmonk/custom-blue/releases/tag/images-latest
 
 # 2. reassemble — skip if there are no .partNN files (artifact wasn't split):
-cat monk-blue-nvidia-gnome-installer.iso.xz.part* > monk-blue-nvidia-gnome-installer.iso.xz
+cat monk-blue-nvidia-niri-installer.iso.xz.part* > monk-blue-nvidia-niri-installer.iso.xz
 
 # 3. verify integrity:
-md5sum -c monk-blue-nvidia-gnome-installer.iso.xz.md5
+md5sum -c monk-blue-nvidia-niri-installer.iso.xz.md5
 
-# 4. decompress the ISO before use (the qcow2 needs no decompression):
-unxz monk-blue-nvidia-gnome-installer.iso.xz
+# 4. decompress the ISO before use:
+unxz monk-blue-nvidia-niri-installer.iso.xz
 ```
 
 > [!NOTE]
@@ -80,5 +77,5 @@ unxz monk-blue-nvidia-gnome-installer.iso.xz
 These images are signed with [Sigstore](https://www.sigstore.dev/)'s [cosign](https://github.com/sigstore/cosign). You can verify the signature by downloading the `cosign.pub` file from this repo and running the following command:
 
 ```bash
-cosign verify --key cosign.pub ghcr.io/0ldmonk/monk-blue-nvidia-gnome
+cosign verify --key cosign.pub ghcr.io/0ldmonk/monk-blue-nvidia-niri
 ```

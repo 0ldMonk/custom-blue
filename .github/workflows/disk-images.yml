@@ -20,8 +20,8 @@ jobs:
       - name: Ensure rolling release exists
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
-            --title "Installer ISOs + VM disk image (rolling)" \
-            --notes "Rolling Anaconda installer ISOs for every image plus a qcow2 disk for monk-blue-vm, rebuilt every ~3 days from each image's :latest tag. Assets over GitHub's 2 GiB cap are split into .partNN pieces (reassemble per the README); each artifact ships a .md5. Assets are overwritten in place."
+            --title "Installer ISO (rolling)" \
+            --notes "Rolling Anaconda installer ISO for monk-blue-nvidia-niri, rebuilt every ~3 days from its :latest tag. Assets over GitHub's 2 GiB cap are split into .partNN pieces (reassemble per the README); each artifact ships a .md5. Assets are overwritten in place."
 
   disk-images:
     needs: prepare-release
@@ -34,10 +34,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - image: monk-blue-nvidia-gnome
-            types: iso
-          - image: monk-blue-vm
-            types: iso qcow2
           - image: monk-blue-nvidia-niri
             types: iso
     env:
@@ -55,7 +51,7 @@ jobs:
       - name: Build with image-builder
         run: |
           set -euo pipefail
-          mkdir -p output/iso output/qcow2
+          mkdir -p output/iso
           sudo podman pull "$IMAGE"
 
           echo "Squashing image to 1 layer to avoid max depth limit..."
@@ -67,25 +63,15 @@ jobs:
           # so the ISO is a generic-iso built from our own Anaconda installer container instead.
           sudo podman build --build-arg IMAGE="$IMAGE" -t localhost/installer installer
 
-          # qcow2's default root partition is too small to boot; size it up.
-          printf '[[customizations.filesystem]]\nmountpoint = "/"\nminsize = "15 GiB"\n' > qcow2.toml
-
           ib() {
             sudo podman run --rm --privileged \
               --security-opt label=type:unconfined_t \
               -v /var/lib/containers/storage:/var/lib/containers/storage \
               -v "$PWD/output:/output" \
-              -v "$PWD/qcow2.toml:/blueprint.toml:ro" \
               ghcr.io/osbuild/image-builder-cli:latest build "$@"
           }
-          for t in ${{ matrix.types }}; do
-            case "$t" in
-              iso) ib --output-dir /output/iso --bootc-ref localhost/installer \
-                     --bootc-installer-payload-ref "$IMAGE" --bootc-default-fs ext4 generic-iso ;;
-              qcow2) ib --output-dir /output/qcow2 --blueprint /blueprint.toml \
-                       --bootc-ref "$IMAGE" --bootc-default-fs ext4 qcow2 ;;
-            esac
-          done
+          ib --output-dir /output/iso --bootc-ref localhost/installer \
+            --bootc-installer-payload-ref "$IMAGE" --bootc-default-fs ext4 generic-iso
 
       - name: Publish to rolling release
         run: |
@@ -107,12 +93,7 @@ jobs:
             fi
           }
 
-          # image-builder names outputs after distro/type/arch, so locate them instead
+          # image-builder names outputs after distro/type/arch, so locate it instead
           iso=$(find output/iso -name '*.iso' | head -n1)
           xz -T0 -c "$iso" > "${{ matrix.image }}-installer.iso.xz"
           publish "${{ matrix.image }}-installer.iso.xz"
-          qcow2=$(find output/qcow2 -name '*.qcow2' | head -n1)
-          if [ -n "$qcow2" ]; then
-            mv "$qcow2" "${{ matrix.image }}.qcow2"
-            publish "${{ matrix.image }}.qcow2"
-          fi

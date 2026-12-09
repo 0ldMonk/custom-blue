@@ -8,7 +8,8 @@ image-version: "45"
 
 modules:
 
-  - from-file: modules/nvidia.yml # must stay FIRST (see nvidia-gnome.yml)
+  # must stay FIRST: akmods' i686 mesa conflicts with any earlier x86_64 mesa bump
+  - from-file: modules/nvidia.yml
 
   - from-file: modules/common-files.yml
   - from-file: modules/common-fonts.yml
