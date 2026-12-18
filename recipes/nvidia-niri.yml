@@ -58,7 +58,6 @@ modules:
         - fido2-tools
         - tuned-ppd
         - bolt
-        - android-tools
 
   # libvirt units are socket-activated via Fedora's 90-default.preset, no systemd module needed
   - type: dnf

@@ -5,16 +5,14 @@ modules:
   - from-file: modules/common-initrd-unlock.yml
   - type: dnf
     repos:
-      keys:
-        - "https://repo.vscodium.dev/vscodium.gpg"
-      files:
-        - "https://repo.vscodium.dev/vscodium.repo"
       nonfree: rpmfusion
     install:
       packages:
         - powertop
-        - s-tui
-        - python3-amd-debug-tools
-        - codium
         - samba-client
         - gvfs-smb
+  - type: dnf
+    install:
+      install-weak-deps: false # s-tui recommends stress-ng
+      packages:
+        - s-tui

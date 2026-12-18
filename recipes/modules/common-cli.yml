@@ -15,38 +15,28 @@ modules:
       packages:
         - nano-default-editor # conflicts with vim-default-editor
         - vim-minimal # owns /usr/bin/vi, replaced by the symlink below
+        - htop # from base-main; installed per-host with brew
+        - nvtop
     install:
       packages:
-        - micro
         - vim-enhanced
         - vim-default-editor
-        - iperf3
         - starship
         - zsh
         - zsh-autosuggestions
         - git
-        - git-lfs
-        - btop
-        - htop
         - zoxide
         - fzf
         - jq
-        - sysbench
-        - stress-ng
         - tmux
         - tailscale
         - rsync
         - traceroute
-        - fping
-        - expect
-        - axel
         - wget
         - smartmontools
         - hd-idle 
-        - iftop
         - iotop
         - nmon
-        - nvtop
         - compsize
 
   - type: script
