@@ -15,7 +15,7 @@ concurrency:
 jobs:
   bluebuild:
     name: Build Custom Image
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
       packages: write
@@ -23,8 +23,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        recipe:
-          - nvidia-niri.yml
+        include:
+          - recipe: nvidia-niri.yml
+            runner: ubuntu-latest
+          # native arm runner: BlueBuild builds for the host arch, avoiding qemu emulation
+          - recipe: niri-arm.yml
+            runner: ubuntu-24.04-arm
     steps:
       - name: Build Custom Image
         uses: blue-build/github-action@v1.14

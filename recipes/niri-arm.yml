@@ -1,0 +1,54 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+name: monk-blue-niri-arm
+description: This is my personal OS image (niri + dms, aarch64 — no nvidia or machine-specific hardware support).
+
+# ublue base-main is amd64-only; base-atomic is what it's built from, and ships arm64
+base-image: quay.io/fedora-ostree-desktops/base-atomic
+image-version: "45"
+
+modules:
+  - from-file: modules/common-files.yml
+  - from-file: modules/common-fonts.yml
+  - from-file: modules/common-kargs.yml
+  - from-file: modules/common-niri-dms.yml
+  - from-file: modules/common-packages.yml
+  - from-file: modules/common-firefox.yml
+  - type: signing
+
+  - type: dnf
+    repos:
+      copr:
+        - duxlabs/dux-repo
+    install:
+      packages:
+        - greetd
+        - dux-greeter
+        - kitty
+  - type: files
+    files:
+      - source: niri
+        destination: /
+  - type: systemd
+    system:
+      enabled:
+        - greetd.service
+  - type: script
+    snippets:
+      - "systemctl set-default graphical.target"
+
+  - type: dnf
+    install:
+      packages:
+        - pam-u2f
+        - pamu2fcfg
+        - fido2-tools
+
+  - type: dnf
+    install:
+      packages:
+        - virt-manager
+        - libvirt-daemon-kvm
+        - libvirt-daemon-config-network
+        - edk2-aarch64 # edk2-ovmf is x86-only
+        - swtpm
